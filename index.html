@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1009">
+<title>落章 · 今日事，今日章</title>
+<meta name="description" content="落章：把卡片从盒里抽出来，放到今日页，蘸墨，落章。一个用物件与仪式做成的待办原型。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b02a20'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23ffeadb' font-family='Songti SC,serif' font-weight='700'%3E落%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="desk" aria-hidden="true">
+  <div class="prop prop-ring"></div>
+  <div class="prop prop-oldpages"><i>16</i><i>15</i><b>归档</b></div>
+  <div class="prop prop-pencil"></div>
+</div>
+<div id="app">
+  <div id="stage" data-view="desk">
+    <!-- ================= DESK ================= -->
+    <section id="deskView">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-seal">落</span>
+          <span class="brand-name">落章</span>
+        </div>
+        <div class="top-actions">
+          <button class="tbtn" id="btnSound" aria-label="声音开关" title="声音 (M)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5v5h3.1l4.2 3.5V6L7.1 9.5H4z" fill="currentColor" stroke="none"/>
+              <path class="snd-on" d="M14.8 8.7a4.7 4.7 0 0 1 0 6.6M17.4 6.2a8.3 8.3 0 0 1 0 11.6"/>
+              <path class="snd-off" d="M15 9.5l4.6 5M19.6 9.5L15 14.5"/>
+            </svg>
+          </button>
+          <button class="tbtn" id="btnArchive" aria-label="往昔" title="往昔">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.6 12a8.4 8.4 0 1 0 2.5-5.9"/>
+              <path d="M3.6 4.6V9H8"/>
+              <path d="M12 7.6V12l3 1.9"/>
+            </svg>
+          </button>
+          <button class="tbtn" id="btnHome" aria-label="主屏小组件" title="主屏 (H)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.6" y="3.6" width="6.9" height="6.9" rx="1.7"/>
+              <rect x="13.5" y="3.6" width="6.9" height="6.9" rx="1.7"/>
+              <rect x="3.6" y="13.5" width="6.9" height="6.9" rx="1.7"/>
+              <rect x="13.5" y="13.5" width="6.9" height="6.9" rx="1.7"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- today page: tear-off calendar -->
+      <div class="calendar" id="calendar">
+        <div class="cal-stack" aria-hidden="true"></div>
+        <div class="page" id="page">
+          <div class="binding"><span>落 章 日 历</span></div>
+          <div class="page-head">
+            <div class="date-big" id="dateBig">17</div>
+            <div class="date-side">
+              <div class="date-month" id="dateMonth">十二月</div>
+              <div class="date-week" id="dateWeek">星期四</div>
+              <div class="date-year" id="dateYear">2026</div>
+            </div>
+            <div class="page-mark"><span>今日要事</span><i id="slotCount">0 / 3</i></div>
+          </div>
+          <div class="rule"></div>
+          <div class="slots" id="slots"></div>
+          <div class="tear-label">拖住页角 · 撕下今日</div>
+          <button class="tear-corner" id="tearCorner" aria-label="撕下今日页"></button>
+        </div>
+      </div>
+
+      <div class="hint" id="hint">从卡片盒抽一张卡，放到今日页</div>
+
+      <!-- card box -->
+      <div class="cardbox" id="cardbox">
+        <button class="compose-tab" id="btnCompose">＋ 写一张</button>
+        <div class="box-frame">
+          <div class="box-inner">
+            <div class="box-empty" id="boxEmpty">盒子空了<span>写一张新卡片</span></div>
+            <div class="box-deck" id="boxDeck"></div>
+          </div>
+          <div class="box-plate"><span>卡片盒</span><i id="boxCount">余 6 张</i></div>
+        </div>
+      </div>
+
+      <!-- ink pad -->
+      <div class="inkpad" id="inkpad" title="印泥">
+        <div class="ink-ripple"></div>
+        <div class="obj-label">印泥</div>
+      </div>
+
+      <!-- done pile -->
+      <div class="done-pile" id="donePile" title="已盖的章">
+        <div class="done-cards" id="doneCards"></div>
+        <div class="obj-label done-label">已盖 <b id="doneCount">0</b></div>
+      </div>
+
+      <!-- stamp -->
+      <div class="stamp" id="stamp" role="button" aria-label="印章：拖去蘸印泥，或落在卡片上">
+        <img src="assets/stamp_top.webp" alt="" draggable="false">
+      </div>
+      <div class="obj-label stamp-label" id="stampLabel">印章</div>
+
+      <div id="floatLayer" aria-hidden="true"></div>
+    </section>
+
+    <!-- ================= HOME (stowed state) ================= -->
+    <section id="homeView" aria-hidden="true">
+      <div class="home-bg"></div>
+      <div class="home-inner">
+        <div class="home-head">
+          <div class="home-clock"><b id="homeTime">09:41</b><i id="homeDate">12月17日 星期四</i></div>
+          <button class="home-desks" id="btnToDesk">回书桌</button>
+        </div>
+
+        <div class="hw hw-cal" id="hwCal" role="button" tabindex="0" aria-label="今日要事小组件，点按回到书桌">
+          <div class="hw-cal-left">
+            <div class="hw-big" id="hwDay">17</div>
+            <div class="hw-month" id="hwMonth">十二月 · 星期四</div>
+            <div class="hw-year" id="hwYear">2026</div>
+          </div>
+          <div class="hw-cal-right">
+            <div class="hw-kicker">今日要事</div>
+            <div class="hw-cal-list" id="hwCalList"></div>
+          </div>
+          <div class="hw-cal-foot" id="hwCalFoot"></div>
+        </div>
+
+        <div class="hw-row">
+          <div class="hw hw-box" id="hwBox">
+            <div class="hw-box-stack" id="hwBoxStack"></div>
+            <div class="hw-box-meta"><b>卡片盒</b><span id="hwBoxCount">余 6 张</span></div>
+          </div>
+          <div class="hw hw-count" id="hwCount">
+            <div class="hw-seal"><span id="hwStampN">0</span></div>
+            <div class="hw-count-meta"><b>今日落章</b><span id="hwSealSub">还没落章</span></div>
+          </div>
+        </div>
+
+        <div class="hw hw-wide" id="hwWide" role="button" tabindex="0" aria-label="往昔，点按打开归档">
+          <div class="hw-wide-head"><b>往昔</b><span id="hwHistMeta">还没归档过</span></div>
+          <div class="hw-hist" id="hwHist"></div>
+        </div>
+
+        <div class="home-dock">
+          <button class="dock-item" id="dockDesk"><span class="dock-ico ico-seal">落</span><i>落章</i></button>
+          <button class="dock-item" id="dockArchive"><span class="dock-ico ico-arch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-5.9"/><path d="M3.6 4.6V9H8"/><path d="M12 7.6V12l3 1.9"/></svg>
+          </span><i>往昔</i></button>
+          <button class="dock-item" id="dockCompose"><span class="dock-ico ico-plus">＋</span><i>新卡片</i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SHEETS & MODALS ================= -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <aside class="sheet" id="archiveSheet" aria-hidden="true" aria-label="往昔">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <h3>往昔</h3>
+        <button class="sheet-close" id="archiveClose" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="archiveBody"></div>
+    </aside>
+
+    <div class="modal" id="composer" aria-hidden="true">
+      <div class="compose-card" role="dialog" aria-label="写一张卡片">
+        <div class="compose-title">写一张卡片</div>
+        <input id="newTitle" maxlength="24" placeholder="今天想认真完成的一件事…" autocomplete="off">
+        <input id="newNote" maxlength="40" placeholder="背面写一句提醒（可选）" autocomplete="off">
+        <div class="compose-actions">
+          <button class="btn-ghost" id="composeCancel">先不写</button>
+          <button class="btn-ink" id="composeOk">放进卡片盒</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
